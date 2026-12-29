@@ -29,7 +29,7 @@ People who have already opened the site keep their saved list. They can tap **Re
 - **Hint for the Imposter:** one vague clue. If a word has no hints, the imposter sees the category name.
 - **Show the Category:** on every card.
 - **Imposter Never Starts**
-- **Chaos:** a surprise number of imposters, from none to everyone.
+- **Chaos: Any Number of Imposters:** from none to everyone, and nobody knows how many.
 
 ## Run it on your computer
 

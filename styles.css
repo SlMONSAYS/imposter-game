@@ -63,13 +63,11 @@ em { font-style: italic; }
 .bar { display: flex; align-items: center; gap: 14px; min-height: 48px; margin-bottom: 22px; }
 .bar h1 { font-size: 29px; line-height: 1.2; }
 .bar-right { margin-left: auto; }
-.home-bar { justify-content: space-between; align-items: flex-end; margin: 14px 0 30px; }
+.home-bar { justify-content: space-between; margin: 14px 0 26px; }
 .home-bar h1 { font-size: clamp(44px, 13vw, 58px); line-height: 1.05; }
-.home-bar .round-btn { margin-bottom: 4px; }
-.eyebrow { font-style: italic; font-size: 18px; color: var(--wood); }
 .title { font-size: 34px; line-height: 1.2; text-wrap: balance; }
 .title b { color: var(--moss2); }
-.sub { color: var(--soft); font: 400 15px/1.5 var(--sans); margin: 6px 0 24px; }
+.pass .title { margin-bottom: 22px; }
 .center { text-align: center; }
 .note { color: var(--soft); font: 400 15px/1.6 var(--sans); }
 .row { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 8px; }
@@ -175,13 +173,7 @@ textarea { line-height: 1.7; resize: vertical; padding-top: 14px; }
 .chip em::first-letter { text-transform: uppercase; }
 .card-imposter .chip, .card-imposter .who { border-color: rgba(160, 139, 114, .32); }
 
-.figure { width: 150px; margin-bottom: 18px; }
-.fig-moon { fill: rgba(228, 223, 214, .07); }
-.fig-cloak { fill: #1b1d19; stroke: var(--wood); stroke-width: 1.6; }
-.fig-face { fill: #0f110f; }
-.fig-eye { fill: var(--ink); opacity: .8; }
-
-.result .eyebrow { font-size: 20px; margin-bottom: 4px; }
+.eyebrow { font-style: italic; font-size: 20px; color: var(--wood); margin-bottom: 4px; }
 .answer { display: grid; gap: 2px; margin-top: 34px; padding-top: 24px; border-top: 1px solid rgba(160, 139, 114, .3); min-width: 200px; }
 .answer span { font: 400 14px/1.4 var(--sans); color: #a19c91; }
 .answer strong { font-size: 32px; line-height: 1.25; color: var(--moss2); }
@@ -189,7 +181,7 @@ textarea { line-height: 1.7; resize: vertical; padding-top: 14px; }
 /* ---------- Round ---------- */
 
 .talk .bar { margin-bottom: 14px; }
-.talk .sub { margin-bottom: 14px; }
+.talk .title { margin-bottom: 14px; }
 .table { position: relative; width: min(100%, 420px, 56dvh); min-width: 270px; aspect-ratio: 1; margin: auto; }
 .talk .spacer { flex: 0; }
 .table svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -224,7 +216,6 @@ textarea { line-height: 1.7; resize: vertical; padding-top: 14px; }
 .name-input[type=text] { font-size: 34px; line-height: 1.2; padding: 4px 0; min-height: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; margin-bottom: 26px; }
 .add-word { display: grid; gap: 10px; margin-bottom: 26px; }
 .add-word .btn { min-height: 54px; border-radius: 16px; }
-.first-note { padding-bottom: 20px; }
 .words:empty { border: 0; }
 .word { flex: 1; min-width: 0; text-align: left; padding: 12px 0; min-height: 66px; overflow-wrap: anywhere; }
 .word-name { font-size: 19px; line-height: 1.3; }
@@ -246,10 +237,10 @@ dialog::backdrop { background: rgba(12, 14, 12, .66); animation: fade .4s; }
 .pill { min-width: 58px; height: 58px; border-radius: 17px; border: 1px solid var(--line); font-size: 23px; line-height: 1; padding-top: 2px; transition: background .4s, color .4s; }
 .pill[aria-pressed=true] { background: var(--moss2); color: #1b1f1a; border-color: var(--moss2); }
 
-.rule { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.rule { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .rule:first-child { padding-top: 0; }
 .rules .rule:last-child { border: 0; }
-.rule small, .group small { display: block; }
+.group small { display: block; }
 .rule strong { display: block; font-size: 18px; line-height: 1.35; }
 .switch { appearance: none; position: relative; width: 50px; height: 30px; flex: none; border-radius: 15px; border: 1px solid var(--line2); background: var(--bg); cursor: pointer; transition: background .4s; }
 .switch::after { content: ''; position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--soft); transition: transform .4s var(--ease), background .4s; }

@@ -1,5 +1,5 @@
 // Lets the game open with no internet. Tries the network first, so new versions show up right away.
-const CACHE = 'imposter-1';
+const CACHE = 'imposter-2';
 const FILES = ['./', 'index.html', 'styles.css', 'words.js', 'app.js', 'manifest.webmanifest',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

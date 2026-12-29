@@ -76,16 +76,6 @@ function icon(name, cls = '') {
   t.innerHTML = `<svg class="icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
   return t.content.firstChild;
 }
-function figure() {
-  const t = document.createElement('template');
-  t.innerHTML = `<svg class="figure" viewBox="0 0 200 170" aria-hidden="true">
-    <circle class="fig-moon" cx="100" cy="74" r="62"/>
-    <path class="fig-cloak" d="M26 170c3-30 22-46 47-53C61 103 56 85 62 65 68 45 86 32 107 20c10 14 27 28 32 47 5 19 0 37-11 50 25 7 43 23 46 53"/>
-    <path class="fig-face" d="M101 52c14 6 23 17 23 31 0 13-9 24-24 32-15-8-24-19-24-32 0-14 11-25 25-31Z"/>
-    <circle class="fig-eye" cx="91" cy="84" r="2.6"/><circle class="fig-eye" cx="110" cy="84" r="2.6"/>
-  </svg>`;
-  return t.content.firstChild;
-}
 
 /* ---------- Words: reading, writing, sharing ---------- */
 
@@ -164,10 +154,10 @@ async function readLink(packed) {
 /* ---------- State ---------- */
 
 const RULES = [
-  ['hint', 'Hint for the Imposter', 'The imposter sees one vague clue about the word.'],
-  ['category', 'Show the Category', 'Every card names the category, including the imposter’s.'],
-  ['notFirst', 'Imposter Never Starts', 'Someone who knows the word always gives the first clue.'],
-  ['chaos', 'Chaos', 'Nobody knows how many imposters there are. It could be none, or everyone.']
+  ['hint', 'Hint for the Imposter'],
+  ['category', 'Show the Category'],
+  ['notFirst', 'Imposter Never Starts'],
+  ['chaos', 'Chaos: Any Number of Imposters']
 ];
 
 function freshState() {
@@ -371,7 +361,7 @@ screens.setup = () => {
 
   el.append(
     h('header', { class: 'bar home-bar' },
-      h('div', {}, h('p', { class: 'eyebrow' }, 'Everyone Knows the Word but One'), h('h1', {}, 'Imposter')),
+      h('h1', {}, 'Imposter'),
       h('button', { class: 'round-btn', type: 'button', 'aria-label': 'How to play', onclick: helpSheet }, icon('help'))),
     h('div', { class: 'row' }, count,
       h('button', { class: 'link', type: 'button', onclick: groupsSheet }, icon('people'), 'Groups', icon('next'))),
@@ -407,14 +397,13 @@ function imposterSheet() {
   draw();
   openSheet('Imposters',
     state.rules.chaos && h('p', { class: 'note' }, 'Chaos is on, so the number is a surprise. Turn it off in the rules to choose.'),
-    box,
-    h('p', { class: 'note' }, 'If half of you or more are imposters, they get to see who the others are.'));
+    box);
 }
 
 function rulesSheet() {
-  openSheet('Rules', h('div', { class: 'rules' }, RULES.map(([key, name, about]) =>
+  openSheet('Rules', h('div', { class: 'rules' }, RULES.map(([key, name]) =>
     h('label', { class: 'rule' },
-      h('span', {}, h('strong', {}, name), h('small', {}, about)),
+      h('strong', {}, name),
       h('input', { type: 'checkbox', class: 'switch', role: 'switch', checked: state.rules[key],
         onchange: e => { state.rules[key] = e.target.checked; save(); refreshSetup(); } })))));
 }
@@ -431,11 +420,11 @@ function groupsSheet() {
       save(); sheetEl.close(); refreshSetup();
     } }, h('strong', {}, g.name), h('small', {}, names(g))),
     h('button', { class: 'x', type: 'button', 'aria-label': 'Delete ' + g.name, onclick: () => {
-      state.groups = state.groups.filter(x => x !== g); save(); draw();
+      state.groups = state.groups.filter(x => x !== g); save(); groupsSheet();
     } }, icon('x')))));
   draw();
   openSheet('Groups',
-    !state.groups.length && h('p', { class: 'note' }, 'Save the people you play with, then bring them all back with one tap.'),
+    !state.groups.length && !state.players.length && h('p', { class: 'note' }, 'Add players first, then save them here.'),
     list,
     state.players.length > 0 && h('form', { class: 'add-player', onsubmit: e => {
       e.preventDefault();
@@ -444,8 +433,7 @@ function groupsSheet() {
       state.groups = state.groups.filter(g => !same(g.name, n));
       state.groups.push({ id: uid(), name: n, players: state.players.map(p => p.name) });
       name.value = ''; save(); groupsSheet();
-    } }, name, h('button', { class: 'plus', type: 'submit', 'aria-label': 'Save group' }, icon('plus'))),
-    state.players.length > 0 && h('p', { class: 'note' }, `Saves the ${plural(state.players.length, 'player')} on screen now.`));
+    } }, name, h('button', { class: 'plus', type: 'submit', 'aria-label': 'Save group' }, icon('plus'))));
 }
 
 /* ---------- Pass the phone ---------- */
@@ -460,7 +448,6 @@ screens.pass = () => {
   return h('section', { class: 'pass' },
     topBar(),
     h('h1', { class: 'title' }, 'Pass the Phone'),
-    h('p', { class: 'sub' }, all ? 'Everyone has looked. Tap a name to look again.' : 'Tap your name when it reaches you.'),
     h('ul', { class: 'pass-list' }, r.players.map(p => {
       const seen = r.seen.includes(p.id);
       return h('li', {}, h('button', { class: 'pass-row' + (seen ? ' seen' : ''), type: 'button', onclick: () => go('hold', p.id) },
@@ -545,7 +532,6 @@ screens.word = id => {
   return h('section', { class: 'full card' + (isImposter ? ' card-imposter' : '') },
     h('p', { class: 'who' }, p.name),
     h('div', { class: 'card-mid' },
-      isImposter && figure(),
       bigText(isImposter ? 'Imposter' : r.word),
       h('div', { class: 'chips' },
         r.rules.category && chip('Category', r.cat),
@@ -587,7 +573,6 @@ screens.talk = () => {
   return h('section', { class: 'talk' },
     topBar('', r.rules.category && h('p', { class: 'chip' }, icon('tag'), h('em', {}, r.cat))),
     h('h1', { class: 'title center' }, h('b', {}, first.name), ' Starts the Round'),
-    h('p', { class: 'sub center' }, n <= 12 ? 'One clue each, around the circle.' : 'One clue each, in this order.'),
     n <= 12
       ? h('div', { class: 'table', vars: { '--n': n } }, ring(n), h('ol', {}, seats))
       : h('ol', { class: 'order' }, r.order.map((id, i) => // too many people to fit around a circle
@@ -618,10 +603,9 @@ screens.result = () => {
   const line = names.length > 1 && !all ? 'The Imposters Were' : 'The Imposter Was';
   return h('section', { class: 'full card card-imposter result' },
     h('div', { class: 'card-mid' },
-      figure(),
       h('p', { class: 'eyebrow' }, line),
       names.length > 2 && !all ? h('h1', { class: 'title center' }, names.join(', ')) : bigText(who),
-      h('div', { class: 'answer' }, h('span', {}, 'The Word'), h('strong', {}, r.word), h('small', {}, r.cat))),
+      h('div', { class: 'answer' }, h('span', {}, 'The Word'), h('strong', {}, r.word))),
     h('div', { class: 'foot' },
       h('button', { class: 'btn btn-cream', type: 'button', onclick: () => {
         if (!activeCats().length) return BACK.result();
@@ -650,7 +634,7 @@ screens.bank = () => {
       h('label', {},
         h('input', { type: 'checkbox', class: 'tick', checked: c.on, 'aria-label': 'Play with ' + c.name,
           onchange: e => { c.on = e.target.checked; save(); draw(); $(`[aria-label="${CSS.escape('Play with ' + c.name)}"]`, list)?.focus(); } }),
-        h('span', { class: 'cat-name' }, c.name, h('small', {}, plural(c.words.length, 'word')))),
+        h('span', { class: 'cat-name' }, c.name, !c.words.length && h('small', {}, 'Empty'))),
       h('button', { class: 'link', type: 'button', 'aria-label': 'Edit ' + c.name, onclick: () => go('category', c.id) }, 'Edit', icon('next')))));
   }
   draw();
@@ -690,8 +674,7 @@ screens.bank = () => {
         state.bank = [...before.filter(c => !fresh.some(f => f.id === c.id)), ...fresh];
         save(); draw();
         toast('Starter categories are back to normal.', () => { state.bank = before; save(); if (view.name === 'bank') draw(); });
-      } }, 'Restore Starters')),
-    h('p', { class: 'note center' }, 'Your words are saved on this device.'));
+      } }, 'Restore Starters')));
 };
 
 function backUp() {
@@ -710,14 +693,11 @@ screens.category = id => {
   const word = h('input', { type: 'text', placeholder: 'Word', 'aria-label': 'New word', maxlength: 60, autocomplete: 'off', autocapitalize: 'words' });
   const hints = h('input', { type: 'text', placeholder: 'Hints, split by commas (optional)', 'aria-label': 'Hints for the imposter', maxlength: 200, autocomplete: 'off' });
 
-  const tip = h('p', { class: 'note first-note' }, 'Names, places, inside jokes: anything your group would know. With no hint, the imposter sees the category name instead.');
-
   function draw() {
     count.textContent = plural(c.words.length, 'Word');
-    tip.hidden = c.words.length > 0;
     list.replaceChildren(...c.words.map(x => h('li', {},
       h('button', { class: 'word', type: 'button', onclick: () => editWord(c, x, draw) },
-        h('span', { class: 'word-name' }, x.w), h('small', {}, x.h.length ? x.h.join(', ') : 'No hint')),
+        h('span', { class: 'word-name' }, x.w), x.h.length > 0 && h('small', {}, x.h.join(', '))),
       h('button', { class: 'x', type: 'button', 'aria-label': 'Delete ' + x.w, onclick: () => {
         const at = c.words.indexOf(x);
         c.words.splice(at, 1); save(); draw();
@@ -757,7 +737,6 @@ screens.category = id => {
     } }, word, hints, h('button', { class: 'btn btn-main', type: 'submit' }, 'Add Word')),
     h('div', { class: 'row' }, count,
       h('button', { class: 'link', type: 'button', onclick: () => pasteSheet(insert) }, 'Paste a List', icon('next'))),
-    tip,
     list,
     h('div', { class: 'tools' }, h('button', { class: 'link quiet', type: 'button', onclick: () => {
       const at = state.bank.indexOf(c);
@@ -785,7 +764,6 @@ function editWord(c, x, draw) {
 function pasteSheet(insert) {
   const text = h('textarea', { rows: 9, 'aria-label': 'Words, one per line', placeholder: 'Pizza: shared, delivery\nTacos: folded\nSushi' });
   openSheet('Paste a List',
-    h('p', { class: 'note' }, 'One word per line. Add a colon for hints if you want them.'),
     h('form', { class: 'stack', onsubmit: e => {
       e.preventDefault();
       const fresh = parseWords(text.value);
@@ -806,7 +784,7 @@ async function shareCategory(c) {
   try { await navigator.clipboard.writeText(url); toast('Link copied. Open it on any phone to add these words.'); }
   catch {
     const box = h('textarea', { rows: 5, readonly: true, 'aria-label': 'Share link' }, url);
-    openSheet('Share', h('p', { class: 'note' }, 'Copy this link and open it on another phone.'), box);
+    openSheet('Copy This Link', box);
     box.select();
   }
 }
@@ -818,14 +796,13 @@ async function checkLink() {
   try {
     const cat = await readLink(packed);
     if (!cat.name || !cat.words.length) throw 0;
-    openSheet(cat.name,
-      h('p', { class: 'note' }, `Someone shared ${plural(cat.words.length, 'word')} with you. Add them to your categories?`),
+    openSheet(`Add ${cat.name}?`,
       h('button', { class: 'btn btn-main', type: 'button', onclick: () => {
         const n = mergeCategories([cat]);
         sheetEl.close();
         if (view.name === 'setup') refreshSetup(); else if (view.name === 'bank') go('bank');
         toast(n ? `Added ${plural(n, 'word')} to ${cat.name}.` : 'You already have all of these.');
-      } }, 'Add Words'));
+      } }, `Add ${plural(cat.words.length, 'Word')}`));
   } catch { toast('That share link is broken. Ask for a new one.'); }
 }
 addEventListener('hashchange', checkLink);
